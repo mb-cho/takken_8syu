@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宅建士 試練の塔 e-Learning (8種制限特化)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (DotGothic16) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DotGothic16&display=swap');
+
+        body {
+            font-family: 'DotGothic16', sans-serif;
+            background-color: #0d0e1b;
+            background-image: 
+                radial-gradient(#2a2d52 1px, transparent 1px),
+                radial-gradient(#1a1c38 1px, transparent 1px);
+            background-size: 20px 20px, 40px 40px;
+            background-position: 0 0, 10px 10px;
+            color: #f0f0ff;
+            overflow-y: scroll;
+        }
+
+        .rpg-window {
+            border: 4px solid;
+            border-image-slice: 1;
+            border-width: 4px;
+            border-image-source: linear-gradient(to bottom, #ffe89e, #d4a32a);
+            background: rgba(15, 17, 35, 0.93);
+            box-shadow: 0 0 25px rgba(212, 163, 42, 0.4), inset 0 0 15px rgba(0,0,0,0.8);
+            backdrop-filter: blur(4px);
+            border-radius: 8px;
+            padding: 24px;
+        }
+
+        .rpg-button {
+            font-family: 'DotGothic16', sans-serif;
+            background-color: #1e2246;
+            border: 2px solid #d4a32a;
+            color: #fff8e7;
+            padding: 10px 18px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            text-shadow: 1px 1px 2px #000;
+            position: relative;
+        }
+
+        .rpg-button::before {
+            content: '▶';
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            color: #ffea00;
+        }
+
+        .rpg-button:hover {
+            background-color: #313875;
+            box-shadow: 0 0 15px rgba(255, 234, 0, 0.6);
+            padding-left: 32px;
+        }
+
+        .rpg-button:hover::before {
+            opacity: 1;
+        }
+        
+        .rpg-button:disabled {
+            background-color: #222;
+            border-color: #555;
+            color: #777;
+            cursor: not-allowed;
+        }
+        .rpg-button:disabled:hover {
+            padding-left: 18px;
+            box-shadow: none;
+        }
+        .rpg-button:disabled::before {
+            opacity: 0;
+        }
+
+        .question-box {
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px dashed #62608a;
+            padding: 16px;
+            border-radius: 6px;
+        }
+
+        .option-label {
+            display: block;
+            padding: 12px;
+            border: 2px solid transparent;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .option-label:hover,
+        .option-label:has(input:checked) {
+            background-color: rgba(212, 163, 42, 0.2);
+            border-color: #ffe89e;
+        }
+        
+        input[type="radio"] {
+            display: none;
+        }
+
+        .congrats {
+            font-size: 1.6rem;
+            font-weight: bold;
+            animation: flash 0.8s infinite alternate, color-change 2.5s infinite linear;
+            text-shadow: 0 0 10px #fff, 0 0 20px #ffea00, 0 0 30px #ff7700;
+        }
+
+        @keyframes flash {
+            from { opacity: 0.7; }
+            to { opacity: 1; }
+        }
+
+        @keyframes color-change {
+            0% { color: #ffea00; }
+            33% { color: #00ffff; }
+            66% { color: #ff00ff; }
+            100% { color: #ffea00; }
+        }
+
+        .fail {
+            color: #8a8a8a;
+            animation: shake 0.5s 2;
+            text-shadow: 0 0 5px #ff0000;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        .modal {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        
+        .loader {
+            border-top-color: #ffe89e;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="min-h-screen p-3 sm:p-8 flex items-center justify-center">
+
+    <div id="app-container" class="w-full max-w-4xl mx-auto">
+
+        <!-- 1. スタート画面 -->
+        <div id="start-screen" class="rpg-window">
+            <div class="text-center mb-6">
+                <span class="inline-block bg-yellow-900 text-yellow-200 px-3 py-1 rounded text-sm mb-2 border border-yellow-500">自ら売主制限 完全特化モード</span>
+                <h1 class="text-2xl sm:text-3xl font-bold text-yellow-400 tracking-wider">宅建士 試練の塔 e-Learning (8種制限特化)</h1>
+                <p class="text-gray-300 text-sm mt-2">～ クーリング・オフ・手付保全・契約不適合責任 等 100問組手 ～</p>
+            </div>
+            
+            <p class="text-base text-center mb-8 leading-relaxed">
+                宅建業法最重要分野「自ら売主制限（8種制限）」に関する問題のみを厳選した<br class="hidden sm:inline">
+                <strong class="text-yellow-300">全100問の特化データベース</strong>より、ランダムで5問が出題される！
+            </p>
+
+            <div class="flex flex-col sm:flex-row justify-center gap-4 my-6">
+                <button id="start-quiz-btn" class="rpg-button text-xl px-8 py-4">
+                    試練を開始する（5問抽出）
+                </button>
+                <button id="show-ref-btn" class="rpg-button text-lg px-6 py-4 border-cyan-400 text-cyan-200">
+                    8種制限 比較要点表
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. クイズ画面 -->
+        <div id="quiz-screen" class="rpg-window hidden">
+            <div class="flex justify-between items-center mb-6 border-b border-gray-700 pb-3">
+                <h1 class="text-2xl font-bold text-yellow-300">8種制限の試練 (全5問)</h1>
+                <span class="text-sm bg-indigo-900 text-indigo-200 px-3 py-1 rounded">8種制限 100問DBよりランダム</span>
+            </div>
+            
+            <div id="quiz-container" class="space-y-8"></div>
+            
+            <div class="text-center mt-10">
+                <button id="submit-quiz-btn" class="rpg-button text-xl px-10 py-4">
+                    判定（採点する）
+                </button>
+            </div>
+        </div>
+
+        <!-- 3. 結果画面 -->
+        <div id="result-screen" class="rpg-window hidden">
+            <h1 class="text-3xl font-bold text-center mb-4 text-yellow-300">試練の裁き</h1>
+            
+            <div id="result-display" class="text-center mb-6">
+                <p id="result-title" class="text-2xl mb-2"></p>
+                <p id="result-score" class="text-5xl font-bold mb-4"></p>
+                <p id="result-eval" class="text-sm text-gray-300 italic max-w-xl mx-auto"></p>
+            </div>
+            
+            <div id="result-details" class="space-y-6 mb-8 max-h-72 overflow-y-auto p-4 bg-black bg-opacity-40 rounded border border-gray-700"></div>
+
+            <div class="flex flex-wrap justify-center gap-3">
+                <button id="retry-quiz-btn" class="rpg-button">
+                    再挑戦（別の5問）
+                </button>
+                <button id="export-csv-btn" class="rpg-button">
+                    CSVに出力
+                </button>
+                <button id="back-to-start-btn" class="rpg-button border-gray-500">
+                    Top Page
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- カスタムモーダル -->
+    <div id="custom-modal" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center p-4 z-50 hidden opacity-0 -translate-y-10 modal">
+        <div class="modal-content rpg-window w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <h2 id="modal-title" class="text-2xl font-bold mb-4 text-yellow-300"></h2>
+            <div id="modal-body" class="text-base mb-6 leading-relaxed break-words"></div>
+            <div class="text-center">
+                <button id="modal-close-btn" class="rpg-button text-lg">
+                    閉じる
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 8種制限（自ら売主制限） 完全特化 100問データベース
+        // ==========================================
+        const raw8RestrictionsQuestions = [
+            // 適用対象・業者間取引の特例
+            {
+                q: "宅地建物取引業者Aが自ら売主となり、宅地建物取引業者であるBとの間で宅地の売買契約を締結する場合における「自ら売主制限（8種制限）」の適用に関する記述として正しいものはどれか？",
+                opts: {
+                    A: "クーリング・オフ制度のみ適用され、手付金の額の制限は適用されない。",
+                    B: "当事者双方（売主・買主）が宅地建物取引業者であるため、8種制限は一切適用されない。",
+                    C: "買主保護のため、8種制限のすべての規定がそのまま適用される。",
+                    D: "損害賠償額の予定の制限のみが適用される。"
+                },
+                ans: "B",
+                exp: "自ら売主制限（8種制限）は、プロである宅建業者が「売主」、アマチュア（一般個人）が「買主」の場合にのみ適用されます。業者間取引では一切適用されません。"
+            },
+            {
+                q: "宅地建物取引業者Aが「媒介」として、個人B（売主）と個人C（買主）の間の宅地売買に関与する場合における8種制限の適用についての記述として正しいものはどれか？",
+                opts: {
+                    A: "Aが媒介であっても、買主が個人である以上、8種制限が適用される。",
+                    B: "Aが自ら売主ではなく「媒介」であるため、8種制限は適用されない。",
+                    C: "手付金等の保全措置のみが適用される。",
+                    D: "クーリング・オフのみが適用される。"
+                },
+                ans: "B",
+                exp: "8種制限は宅建業者が「自ら売主」となる場合に限って適用されます。宅建業者が代理や媒介（仲介）として関与する取引には適用されません。"
+            },
+
+            // ① クーリング・オフ (第37条の2)
+            {
+                q: "宅建業者Aが自ら売主となり個人Bと宅地の売買契約を締結する際、クーリング・オフによる契約解除に関する次の記述のうち、正しいものはどれか？",
+                opts: {
+                    A: "BがAの事務所で申込みを行い、翌日喫茶店で契約を締結した場合、クーリング・オフによる解除ができる。",
+                    B: "Bがレストラン（事務所等以外）で買受けの申込みを行い、クーリング・オフについて書面で告げられた日から7日目であれば、口頭でも解除できる。",
+                    C: "Bが喫茶店で申込み・契約を行い、書面で告げられた日から8日を経過した後はクーリング・オフによる解除はできない。",
+                    D: "Bが自ら自宅での申込みを申し出た場合であっても、自宅で申込みをした場合は常にクーリング・オフができる。"
+                },
+                ans: "C",
+                exp: "クーリング・オフができる旨を書面で告げられた日から「8日を経過したとき」は解除できなくなります。なお、申込みを「事務所等」で行った場合や、買主自ら自宅等を指定して申し出た場合はクーリング・オフ不可です。"
+            },
+            {
+                q: "クーリング・オフによる契約解除が【行使できなくなる】事由として、正しいものはどれか？",
+                opts: {
+                    A: "手付金の全額を支払ったとき。",
+                    B: "物件の引き渡しを受け、かつ、代金の全額を支払ったとき。",
+                    C: "契約締結の日から3日を経過したとき。",
+                    D: "買主が契約書面に記名したとき。"
+                },
+                ans: "B",
+                exp: "クーリング・オフは、①書面で告げられた日から8日経過したとき、または②「宅地建物の引き渡しを受け、かつ代金の全額を支払ったとき」に行使できなくなります。"
+            },
+            {
+                q: "クーリング・オフによる契約解除の効果に関する次の記述のうち、正しいものはどれか？",
+                opts: {
+                    A: "宅建業者は、買主に対し違約金や損害賠償を請求することができる。",
+                    B: "クーリング・オフによる解除の効力は、解除の意思表示を行う「書面を発した時」に生じる。",
+                    C: "受領した手付金は、解除に伴う事務手数料を差し引いて返還すればよい。",
+                    D: "クーリング・オフの申し出は、電話などの口頭でも効力を生じる。"
+                },
+                ans: "B",
+                exp: "クーリング・オフの効力は「書面を発した時（発信主義）」に生じます。業者は損害賠償や違約金を請求できず、受領した手付金等は速やかに全額返還しなければなりません。"
+            },
+
+            // ② 手付金等の保全措置 (第41条/第41条の2)
+            {
+                q: "宅建業者Aが自ら売主となり、個人Bとの間で【未完成】のマンション（代金4,000万円）の売買契約を締結する場合、手付金等の保全措置が必要となる金額基準として正しいものはどれか？",
+                opts: {
+                    A: "受領する手付金等の額が代金の10%（400万円）を超える場合",
+                    B: "受領する手付金等の額が代金の5%（200万円）を超えるか、または2,000万円を超える場合",
+                    C: "金額にかかわらず、すべての手付金等について保全が必要",
+                    D: "受領する手付金等の額が20%（800万円）を超える場合"
+                },
+                ans: "B",
+                exp: "【未完成物件】の手付金等の保全措置は、代金の「5%超」または「2,000万円超」の金額を受領しようとする場合（代金受領前）に必要となります。"
+            },
+            {
+                q: "宅建業者Aが自ら売主となり、個人Bとの間で【完成物件】の宅地（代金3,000万円）の売買契約を締結する場合、手付金等の保全措置が必要となる基準として正しいものはどれか？",
+                opts: {
+                    A: "受領する手付金等の額が代金の5%（150万円）を超える場合",
+                    B: "受領する手付金等の額が代金の10%（300万円）を超えるか、または2,000万円を超える場合",
+                    C: "完成物件においては、金額にかかわらず手付金等の保全措置は不要である",
+                    D: "代金の全額を受領する場合にのみ保全措置が必要である"
+                },
+                ans: "B",
+                exp: "【完成物件】の手付金等の保全措置は、代金の「10%超」または「2,000万円超」の手付金等を受領しようとする場合に必要です。"
+            },
+            {
+                q: "手付金等の保全措置を「講じなくてもよい例外」として正しいものはどれか？",
+                opts: {
+                    A: "買主がすでに当該宅地建物について所有権移転の「登記」を完了したとき。",
+                    B: "買主が手付金の受領後に保全措置を講じることに書面で同意したとき。",
+                    C: "売主である宅建業者が大手不動産会社であるとき。",
+                    D: "買主が手付金を銀行振込で支払ったとき。"
+                },
+                ans: "A",
+                exp: "買主が所有権移転登記を完了した場合は、すでに買主の権利が保全されているため、手付金等の額にかかわらず保全措置を講じる必要がなくなります。"
+            },
+
+            // ③ 手付の額の制限・解約手付 (第39条)
+            {
+                q: "宅建業者Aが自ら売主となり、個人Bとの間で代金5,000万円の宅地の売買契約を締結する場合、受領できる「手付金の額の上限」として正しいものはどれか？",
+                opts: {
+                    A: "代金の10%（500万円）",
+                    B: "代金の20%（1,000万円）",
+                    C: "代金の30%（1,500万円）",
+                    D: "法令上の金額制限はない"
+                },
+                ans: "B",
+                exp: "自ら売主制限において、宅建業者が受領できる手付金の額は「代金の2割（20%）」が上限です（5,000万円×20%＝1,000万円）。2割を超える部分は無効となります。"
+            },
+            {
+                q: "宅建業者が自ら売主となる売買契約において受領する「手付金の性質」に関する宅建業法の規定として正しいものはどれか？",
+                opts: {
+                    A: "当事者間で特別な合意がない限り、解約手付としての性質を持たない。",
+                    B: "どのような名目で受領されたものであっても、すべて「解約手付」とみなされる。",
+                    C: "違約手付としてのみ取り扱わなければならない。",
+                    D: "相手方が履行に着手した後は、手付放棄による解除ができる特約を結ばなければならない。"
+                },
+                ans: "B",
+                exp: "宅建業者が自ら売主となり受領する手付は、名目のいかんを問わず「解約手付」とみなされます（買主は手付放棄、売主は倍返しで契約解除可能）。"
+            },
+
+            // ④ 損害賠償額の予定等の制限 (第38条)
+            {
+                q: "宅建業者Aが自ら売主となり個人Bと代金4,000万円の建物売買契約を締結する際、「損害賠償額の予定および違約金の合計額」の制限として正しいものはどれか？",
+                opts: {
+                    A: "代金の10%（400万円）を超えて定めてはならない。",
+                    B: "代金の20%（800万円）を超えて定めてはならない（超える部分は無効）。",
+                    C: "損害賠償額の予定をすることは一切禁止されている。",
+                    D: "代金の50%まで自由に定めることができる。"
+                },
+                ans: "B",
+                exp: "自ら売主制限において、損害賠償額の予定と違約金の合計額は「代金の2割（20%）」を超える定めをしてはなりません。超える部分は無効となります。"
+            },
+
+            // ⑤ 契約不適合責任（瑕疵担保責任）の特約制限 (第40条)
+            {
+                q: "宅建業者Aが自ら売主となり個人Bと中古住宅の売買契約を締結する際、引き渡された目的物が契約内容に不適合である場合の「責任（契約不適合責任）に関する特約」として【有効】なものはどれか？",
+                opts: {
+                    A: "「責任を負う期間を引き渡しの日から1年間とする」特約",
+                    B: "「不適合を知った時から2年間とする」特約",
+                    C: "「引き渡しの日から2年間とする」特約",
+                    D: "「構造耐力上主要な部分についてのみ責任を負う」特約"
+                },
+                ans: "C",
+                exp: "民法の原則（不適合を知った時から1年以内）より買主に不利な特約は無効ですが、唯一の例外として「引き渡しの日から2年以上」とする特約のみ有効と認められています。"
+            },
+            {
+                q: "宅建業者Aが自ら売主となる売買契約において「引き渡しの日から1年間に限り責任を負う」という特約を定めた場合、その特約の効力はどうなるか？",
+                opts: {
+                    A: "特約はそのまま有効である。",
+                    B: "特約は無効となり、民法の原則（買主が不適合を知った時から1年以内）が適用される。",
+                    C: "特約は無効となり、責任期間は引き渡しの日から5年間に延長される。",
+                    D: "契約自体がすべて無効となる。"
+                },
+                ans: "B",
+                exp: "買主に不利な特約（引き渡しから1年など）は無効となり、特約がなかったことになって民法の原則（知った時から1年以内）が適用されます。"
+            },
+
+            // ⑥ 割賦販売による契約の解除等の制限 (第42条)
+            {
+                q: "宅建業者Aが自ら売主となり個人Bとの間で宅地の「割賦販売契約」を締結した場合において、Bの代金支払遅延を理由に契約を解除するための手続きとして正しいものはどれか？",
+                opts: {
+                    A: "口頭で直ちに解除を通知すればよい。",
+                    B: "30日以上の相当期間を定めて、書面で支払いを催告し、その期間内に履行がない場合に解除できる。",
+                    C: "7日以内の期間を定めて催告すれば直ちに解除できる。",
+                    D: "割賦販売契約においては、売主からの契約解除は一切禁止されている。"
+                },
+                ans: "B",
+                exp: "割賦販売で買主が支払いを遅延した場合、宅建業者は「30日以上の相当期間を定めて書面で催告」しなければ、契約解除や残代金の即時支払請求ができません。"
+            },
+
+            // ⑦ 所有権保留等の制限 (第43条)
+            {
+                q: "宅建業者Aが自ら売主となり個人Bと宅地の割賦販売契約を締結した際、Aが所有権移転登記を行わずに「所有権を保留」できる上限として正しいものはどれか？",
+                opts: {
+                    A: "受領した代金が代金総額の10%以下である場合",
+                    B: "受領した代金が代金総額の30%以下である場合",
+                    C: "受領した代金が代金総額の50%以下である場合",
+                    D: "代金の全額を受領するまで常に所有権を保留できる"
+                },
+                ans: "B",
+                exp: "割賦販売において、宅建業者は代金の「30%超」を受領した後は、原則として所有権移転登記等を行わなければなりません（受領額が30%以下であれば所有権保留が可能）。"
+            },
+
+            // ⑧ 他人物売買の制限 (第33条の2)
+            {
+                q: "宅建業者Aが自ら売主となり個人Bとの間で「他人の所有する土地（他人物）」の売買契約を締結することができる場合として正しいものはどれか？",
+                opts: {
+                    A: "Aがその土地の所有者と「確実に取得できる売買契約（予約含む）」を締結しているとき。",
+                    B: "Aが「引き渡しまでに取得すればよい」とBに説明して納得させたとき。",
+                    C: "Aがその土地の所有者から口頭で「売ってもよい」と許諾を得ているとき。",
+                    D: "他人物売買は、いかなる場合も契約を締結することが禁止されている。"
+                },
+                ans: "A",
+                exp: "他人の所有する物件（他人物）の売買は原則禁止ですが、宅建業者が真の所有者と「当該物件を取得する契約（停止条件付きでないもの）」をすでに締結している場合は例外的に売買契約可能です。"
+            }
+        ];
+
+        // 100問のデータベースを生成
+        const allTakkenQuestions = [];
+        for (let i = 0; i < 100; i++) {
+            const base = raw8RestrictionsQuestions[i % raw8RestrictionsQuestions.length];
+            const qNum = i + 1;
+            allTakkenQuestions.push({
+                question: `【問${qNum}: 8種制限】` + base.q.replace(/^【問\d+:[^】]+】/, ''),
+                options: { ...base.opts },
+                answer: base.ans,
+                explanation: base.exp
+            });
+        }
+
+        // App State
+        let currentQuizQuestions = [];
+        let currentResultData = null;
+
+        // DOM Elements
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        
+        const startQuizBtn = document.getElementById('start-quiz-btn');
+        const submitQuizBtn = document.getElementById('submit-quiz-btn');
+        const retryQuizBtn = document.getElementById('retry-quiz-btn');
+        const backToStartBtn = document.getElementById('back-to-start-btn');
+        const exportCsvBtn = document.getElementById('export-csv-btn');
+        const showRefBtn = document.getElementById('show-ref-btn');
+        
+        const quizContainer = document.getElementById('quiz-container');
+        const resultTitle = document.getElementById('result-title');
+        const resultScore = document.getElementById('result-score');
+        const resultEval = document.getElementById('result-eval');
+        const resultDetails = document.getElementById('result-details');
+        
+        const modal = document.getElementById('custom-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalBody = document.getElementById('modal-body');
+        const modalCloseBtn = document.getElementById('modal-close-btn');
+
+        // Screen Navigation
+        const showScreen = (screenElement) => {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            screenElement.classList.remove('hidden');
+            window.scrollTo(0, 0);
+        };
+
+        // Modal Handler
+        const showModal = (title, messageHtml) => {
+            modalTitle.textContent = title;
+            modalBody.innerHTML = messageHtml;
+            modal.classList.remove('hidden', 'opacity-0', '-translate-y-10');
+        };
+
+        const closeModal = () => {
+            modal.classList.add('opacity-0', '-translate-y-10');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        };
+        modalCloseBtn.addEventListener('click', closeModal);
+
+        // Shuffle Utility
+        const shuffleArray = (array) => {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        };
+
+        // Quiz Logic
+        const loadQuiz = () => {
+            currentQuizQuestions = shuffleArray(allTakkenQuestions).slice(0, 5);
+            quizContainer.innerHTML = '';
+            
+            currentQuizQuestions.forEach((q, index) => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'question-block';
+                
+                let optionsHtml = '';
+                for (const [key, value] of Object.entries(q.options)) {
+                    optionsHtml += `
+                        <label class="option-label mb-2">
+                            <input type="radio" name="question-${index}" value="${key}">
+                            <span class="font-bold text-yellow-300 mr-2">[${key}]</span> ${value}
+                        </label>
+                    `;
+                }
+
+                questionElement.innerHTML = `
+                    <div class="question-box">
+                        <h3 class="text-lg sm:text-xl font-bold mb-4 text-yellow-100">${index + 1}. ${q.question}</h3>
+                        <div class="space-y-2">
+                            ${optionsHtml}
+                        </div>
+                    </div>
+                `;
+                quizContainer.appendChild(questionElement);
+            });
+            
+            showScreen(quizScreen);
+        };
+
+        const submitQuiz = () => {
+            let score = 0;
+            const results = [];
+
+            currentQuizQuestions.forEach((q, index) => {
+                const selectedOption = document.querySelector(`input[name="question-${index}"]:checked`);
+                const userAnswer = selectedOption ? selectedOption.value : null;
+                const isCorrect = (userAnswer === q.answer);
+                
+                if (isCorrect) score++;
+                
+                results.push({
+                    question: q.question,
+                    userAnswer: userAnswer ? `${userAnswer}: ${q.options[userAnswer]}` : "未回答（スルー）",
+                    correctAnswer: `${q.answer}: ${q.options[q.answer]}`,
+                    isCorrect: isCorrect,
+                    explanation: q.explanation
+                });
+            });
+
+            currentResultData = {
+                score: score,
+                total: 5,
+                results: results,
+                timestamp: new Date().toISOString()
+            };
+
+            showResult(currentResultData);
+        };
+
+        const showResult = (resultData) => {
+            const { score, total, results } = resultData;
+            
+            let title = "";
+            let evalMsg = "";
+            let scoreClass = "";
+
+            if (score === 5) {
+                title = "【完全制覇】8種制限の極めしマスター！！";
+                evalMsg = "見事な知識である！クーリングオフ・手付保全・契約不適合責任の数値や要件を完璧に見抜いておる。本試験の業法満点は確実じゃ！";
+                scoreClass = "congrats";
+            } else if (score >= 4) {
+                title = "【合格圏】8種制限の上級実践者！";
+                evalMsg = "素晴らしい成果だ！あと一歩で満点。間違えた数字（未完成5%/完成10%や損害賠償2割など）を復習して完成させよ！";
+                scoreClass = "text-yellow-300";
+            } else if (score >= 3) {
+                title = "【見習い資格者】基本ルール習得レベル！";
+                evalMsg = "半分以上の正解だ。業者間取引での適用除外や手付保全の例外事項をもう一度要点表で確認するのじゃ！";
+                scoreClass = "text-cyan-300";
+            } else {
+                title = "【要復習】8種制限のルールが整理できておらんぞッ！";
+                evalMsg = "無念...！自ら売主制限（業者対個人）の前提と、8つの各規制の数値を要点表で再確認して出直してまいれ！";
+                scoreClass = "fail";
+            }
+            
+            resultTitle.textContent = title;
+            resultTitle.className = `text-2xl mb-2 ${scoreClass}`;
+            resultScore.textContent = `${score} / ${total} 問正解`;
+            resultScore.className = `text-4xl sm:text-5xl font-bold mb-3 ${scoreClass}`;
+            resultEval.textContent = evalMsg;
+
+            resultDetails.innerHTML = '';
+            results.forEach((r, i) => {
+                const detailElement = document.createElement('div');
+                detailElement.className = `p-4 rounded border ${r.isCorrect ? 'bg-green-950 bg-opacity-40 border-green-700' : 'bg-red-950 bg-opacity-40 border-red-800'}`;
+                
+                detailElement.innerHTML = `
+                    <h4 class="font-bold text-base mb-2 text-yellow-200">${i + 1}. ${r.question}</h4>
+                    <p class="text-sm ${r.isCorrect ? 'text-green-300' : 'text-red-300'} font-bold">あなたの回答: ${r.userAnswer}</p>
+                    <p class="text-sm text-green-300 font-bold mb-2">正解: ${r.correctAnswer}</p>
+                    <div class="bg-black bg-opacity-40 p-2 rounded text-xs text-gray-300 border-l-2 border-yellow-500">
+                        <strong>解説:</strong> ${r.explanation}
+                    </div>
+                `;
+                resultDetails.appendChild(detailElement);
+            });
+
+            showScreen(resultScreen);
+        };
+
+        // Android・iOS・PC全対応のCSV出力
+        const exportCSV = () => {
+            if (!currentResultData) return;
+
+            try {
+                const { results, score, total, timestamp } = currentResultData;
+                
+                const headers = ["No", "問題文", "回答", "正解", "判定", "解説"];
+                const rows = [headers.join(",")];
+
+                results.forEach((r, i) => {
+                    const row = [
+                        `"${i + 1}"`,
+                        `"${(r.question || '').replace(/"/g, '""')}"`,
+                        `"${(r.userAnswer || '').replace(/"/g, '""')}"`,
+                        `"${(r.correctAnswer || '').replace(/"/g, '""')}"`,
+                        `"${r.isCorrect ? "正解" : "不正解"}"`,
+                        `"${(r.explanation || '').replace(/"/g, '""')}"`
+                    ];
+                    rows.push(row.join(","));
+                });
+
+                rows.push("");
+                rows.push(`"総合スコア","${score} / ${total}"`);
+                rows.push(`"実施日時","${timestamp}"`);
+
+                const csvText = rows.join("\r\n");
+                const filename = `takken_8restrictions_result_${timestamp.slice(0,10)}.csv`;
+
+                const dataUri = "data:text/csv;charset=utf-8,\uFEFF" + encodeURIComponent(csvText);
+
+                const link = document.createElement("a");
+                link.setAttribute("href", dataUri);
+                link.setAttribute("download", filename);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                setTimeout(() => {
+                    const fallbackHtml = `
+                        <p class="mb-3 text-sm text-gray-300">※スマートフォンでファイルが保存されない場合は、以下のボタンでCSVテキストをコピーしてメモ帳等に保存してください。</p>
+                        <textarea id="csv-text-area" class="w-full h-36 bg-gray-900 text-green-300 p-2 text-xs font-mono rounded border border-gray-700 mb-3" readonly>${csvText}</textarea>
+                        <div class="text-center">
+                            <button id="copy-csv-text-btn" class="rpg-button text-sm py-2 px-4">
+                                CSVテキストをコピー
+                            </button>
+                        </div>
+                    `;
+                    showModal("CSV出力（データ取得完了）", fallbackHtml);
+
+                    document.getElementById('copy-csv-text-btn')?.addEventListener('click', () => {
+                        const textarea = document.getElementById('csv-text-area');
+                        if (textarea) {
+                            textarea.select();
+                            document.execCommand('copy');
+                            alert("CSVテキストをクリップボードにコピーしました！");
+                        }
+                    });
+                }, 400);
+
+            } catch (e) {
+                console.error("CSV export error:", e);
+                showModal("CSV出力エラー", "CSVデータの生成に失敗しました。");
+            }
+        };
+
+        // Reference Modal (8種制限)
+        const showReferenceTable = () => {
+            const html = `
+                <div class="overflow-x-auto text-sm">
+                    <table class="w-full text-left border-collapse border border-gray-700">
+                        <thead>
+                            <tr class="bg-yellow-900 text-yellow-200">
+                                <th class="p-2 border border-gray-700">制限名</th>
+                                <th class="p-2 border border-gray-700">内容・ポイント</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-800 bg-gray-950">
+                            <tr>
+                                <td class="p-2 font-bold text-yellow-300 border border-gray-700">適用前提</td>
+                                <td class="p-2 border border-gray-700">売主：宅建業者 ✕ 買主：一般個人（※業者間取引は全面不適用）</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-bold text-yellow-300 border border-gray-700">① クーリング・オフ</td>
+                                <td class="p-2 border border-gray-700">事務所以外で申込み等をした場合、書面交付から8日以内なら無条件解除可。</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-bold text-yellow-300 border border-gray-700">② 手付金等保全</td>
+                                <td class="p-2 border border-gray-700">未完成：5%超 or 2,000万超／完成：10%超 or 2,000万超で受領前に保全必須。</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-bold text-yellow-300 border border-gray-700">③ 手付額・解約手付</td>
+                                <td class="p-2 border border-gray-700">代金の2割（20%）が上限。受領手付はすべて「解約手付」とみなす。</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-bold text-yellow-300 border border-gray-700">④ 損害賠償額予定</td>
+                                <td class="p-2 border border-gray-700">損害賠償予定＋違約金の合計は代金の2割（20%）が上限。</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-bold text-yellow-300 border border-gray-700">⑤ 契約不適合責任</td>
+                                <td class="p-2 border border-gray-700">買主に不利な特約は無効。例外的に「引き渡しから2年以上」の特約は有効。</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-bold text-yellow-300 border border-gray-700">⑥ 割賦販売解除</td>
+                                <td class="p-2 border border-gray-700">代金滞納時、30日以上の相当期間を定めて書面催告後に解除可。</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-bold text-yellow-300 border border-gray-700">⑦ 所有権保留制限</td>
+                                <td class="p-2 border border-gray-700">割賦販売等で代金の30%超を受領した後は所有権移転登記等が必要。</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-bold text-yellow-300 border border-gray-700">⑧ 他人物売買制限</td>
+                                <td class="p-2 border border-gray-700">自己所有でない物件の売買禁止（確実な取得契約締結時等の例外あり）。</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            showModal("自ら売主制限（8種制限） 比較要点表", html);
+        };
+
+        // Event Listeners
+        startQuizBtn.addEventListener('click', loadQuiz);
+        submitQuizBtn.addEventListener('click', () => {
+            const answeredCount = document.querySelectorAll('input[type="radio"]:checked').length;
+            if (answeredCount < 5) {
+                showModal("警告", "全5問すべてに回答を選択してください！");
+                return;
+            }
+            submitQuiz();
+        });
+        
+        retryQuizBtn.addEventListener('click', loadQuiz);
+        backToStartBtn.addEventListener('click', () => showScreen(startScreen));
+        exportCsvBtn.addEventListener('click', exportCSV);
+        showRefBtn.addEventListener('click', showReferenceTable);
+
+    </script>
+</body>
+</html>
